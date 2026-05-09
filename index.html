@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jikoni Yangu — Kenyan Meal Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --earth:    #3b1f0a;
+  --sienna:   #8b4513;
+  --terracota:#c1440e;
+  --gold:     #d4922a;
+  --cream:    #fdf6ec;
+  --warm-white:#fffaf4;
+  --sage:     #5a7a4a;
+  --muted:    #9b7b5a;
+  --border:   rgba(59,31,10,0.10);
+  --shadow:   0 4px 20px rgba(59,31,10,0.10);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--earth);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--earth);
+  padding: 32px 40px 28px;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 90% 60%, rgba(212,146,42,0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 10% 80%, rgba(193,68,14,0.18) 0%, transparent 50%);
+}
+.header-inner {
+  position: relative;
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.header-left h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.header-left h1 em { color: var(--gold); font-style: normal; }
+.header-left p {
+  color: rgba(255,255,255,0.50);
+  font-size: 13px;
+  font-weight: 300;
+}
+.header-tag {
+  background: var(--gold);
+  color: var(--earth);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-bottom: 14px;
+}
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px;
+  padding: 10px 16px;
+}
+.week-nav span {
+  color: rgba(255,255,255,0.9);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 100px;
+  text-align: center;
+}
+.week-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.6);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 5px;
+  transition: color 0.2s;
+}
+.week-btn:hover { color: var(--gold); }
+
+/* ── TABS ── */
+.tabs-wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(59,31,10,0.06);
+  padding: 4px;
+  border-radius: 10px;
+  margin: 24px 0 0;
+  width: fit-content;
+  flex-wrap: wrap;
+}
+.tab {
+  padding: 8px 20px;
+  border-radius: 7px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+.tab.active {
+  background: #fff;
+  color: var(--terracota);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  font-weight: 700;
+  border-bottom: 2px solid var(--gold);
+}
+@media (max-width: 600px) {
+  .tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .tab { text-align: center; font-size: 12px; }
+}
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── MAIN ── */
+.main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 24px 60px;
+}
+
+/* ── SECTION TITLES ── */
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--earth);
+  margin-bottom: 4px;
+  margin-top: 28px;
+}
+.sec-title:first-child { margin-top: 0; }
+.sec-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* ── WEEK GRID ── */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+}
+@media (max-width: 900px) { .week-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 540px) { .week-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.day-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--border);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.day-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(59,31,10,0.13); }
+
+.day-header {
+  background: var(--earth);
+  padding: 10px 12px 8px;
+  text-align: center;
+}
+.day-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.day-date {
+  font-size: 10px;
+  color: rgba(255,255,255,0.40);
+  margin-top: 1px;
+}
+
+.meal-slot {
+  padding: 10px 10px 8px;
+  border-bottom: 1px dashed var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+  min-height: 58px;
+}
+.meal-slot:last-child { border-bottom: none; }
+.meal-slot:hover { background: #fdf6ec; }
+
+.slot-label {
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.slot-meal {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--earth);
+  line-height: 1.35;
+}
+.slot-empty {
+  font-size: 11px;
+  color: rgba(155,123,90,0.4);
+  font-style: italic;
+}
+.slot-emoji { font-size: 14px; margin-right: 4px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(59,31,10,0.45);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--warm-white);
+  border-radius: 18px;
+  padding: 28px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(59,31,10,0.25);
+  animation: popIn 0.2s ease;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+@keyframes popIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+.modal h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: var(--earth);
+  margin-bottom: 4px;
+}
+.modal-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+
+.recipe-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; max-height: 260px; overflow-y: auto; }
+.recipe-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: var(--earth);
+  transition: all 0.15s;
+  width: 100%;
+}
+.recipe-btn:hover { border-color: var(--gold); background: #fdf6ec; }
+.recipe-btn .r-emoji { font-size: 20px; flex-shrink: 0; }
+.recipe-btn .r-name { font-weight: 600; margin-bottom: 1px; }
+.recipe-btn .r-desc { font-size: 10px; color: var(--muted); }
+
+.divider-line {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 12px 0;
+}
+
+.custom-input-wrap { display: flex; gap: 8px; }
+.custom-input-wrap input {
+  flex: 1;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--earth);
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.custom-input-wrap input:focus { border-color: var(--gold); }
+
+.btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary { background: var(--terracota); color: #fff; }
+.btn-primary:hover { background: #a33509; }
+.btn-ghost { background: rgba(59,31,10,0.07); color: var(--muted); }
+.btn-ghost:hover { background: rgba(59,31,10,0.12); }
+
+.modal-actions { display: flex; justify-content: space-between; margin-top: 16px; gap: 8px; }
+
+/* ── SHOPPING LIST ── */
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+@media (max-width: 700px) { .shop-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .shop-grid { grid-template-columns: 1fr; } }
+
+.shop-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px 16px;
+  box-shadow: var(--shadow);
+  border-top: 3px solid var(--gold);
+}
+.shop-card:nth-child(2) { border-top-color: var(--terracota); }
+.shop-card:nth-child(3) { border-top-color: var(--sage); }
+.shop-card:nth-child(4) { border-top-color: var(--sienna); }
+.shop-card:nth-child(5) { border-top-color: var(--earth); }
+.shop-card:nth-child(6) { border-top-color: #b87333; }
+
+.shop-card h4 {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--earth);
+}
+.shop-item:last-child { border-bottom: none; }
+.shop-item input[type="checkbox"] { accent-color: var(--terracota); cursor: pointer; flex-shrink: 0; }
+.shop-item.checked span { text-decoration: line-through; color: var(--muted); opacity: 0.5; }
+
+.shop-empty {
+  background: #fff;
+  border-radius: 14px;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+.shop-empty div { font-size: 32px; margin-bottom: 8px; }
+
+/* ── RECIPE LIBRARY ── */
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+@media (max-width: 700px) { .lib-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .lib-grid { grid-template-columns: 1fr; } }
+
+.lib-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px 16px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--gold);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lib-card-top { display: flex; align-items: center; gap: 10px; }
+.lib-emoji { font-size: 28px; }
+.lib-name { font-size: 13px; font-weight: 700; color: var(--earth); }
+.lib-type { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.lib-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.lib-ingredients {
+  font-size: 10px;
+  color: var(--sienna);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* ── FILTER PILLS ── */
+.filter-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.pill {
+  padding: 5px 14px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.pill.active, .pill:hover {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--earth);
+}
+
+/* ── PRINT BANNER ── */
+.print-bar {
+  background: var(--earth);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.print-bar p { color: rgba(255,255,255,0.75); font-size: 13px; }
+.print-bar strong { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-tag">Jikoni Yangu · For Two 👫</div>
+      <h1>Kenyan <em>Meal Planner</em></h1>
+      <p>Plan your week with authentic Kenyan dishes — breakfast, lunch &amp; dinner</p>
+    </div>
+    <div class="week-nav">
+      <button class="week-btn" onclick="changeWeek(-1)">‹</button>
+      <span id="weekLabel">Loading…</span>
+      <button class="week-btn" onclick="changeWeek(1)">›</button>
+    </div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('planner', event)">📅 Week Planner</button>
+    <button class="tab" onclick="switchTab('shopping', event)">🛒 Shopping List</button>
+    <button class="tab" onclick="switchTab('library', event)">📖 Recipe Library</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- PANEL: WEEK PLANNER                   -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="panel-planner" class="panel active">
+    <p class="sec-title">Your Week at a Glance</p>
+    <p class="sec-sub">Tap any meal slot to choose or change what you'll cook that day</p>
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- PANEL: SHOPPING LIST                  -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="panel-shopping" class="panel">
+    <p class="sec-title">Shopping List</p>
+    <p class="sec-sub">Ingredients needed for your planned meals this week — tick off as you shop</p>
+    <div class="print-bar">
+      <p>Shopping for <strong>2 people</strong> · <span id="shopWeekLabel"></span></p>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Print List</button>
+    </div>
+    <div id="shopListWrap"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- PANEL: RECIPE LIBRARY                 -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="panel-library" class="panel">
+    <p class="sec-title">Kenyan Recipe Library</p>
+    <p class="sec-sub">All available dishes — tap any slot on the planner to pick from these</p>
+    <div class="filter-pills" id="filterPills"></div>
+    <div class="lib-grid" id="libGrid"></div>
+  </div>
+
+</div><!-- end main -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h3 id="modalTitle">Choose a meal</h3>
+    <p class="modal-sub" id="modalSub"></p>
+    <div class="recipe-list" id="recipeList"></div>
+    <hr class="divider-line">
+    <p style="font-size:11px;color:var(--muted);margin-bottom:8px;">Or type your own meal:</p>
+    <div class="custom-input-wrap">
+      <input type="text" id="customMealInput" placeholder="e.g. Matumbo na ugali…" onkeydown="if(event.key==='Enter')saveCustom()">
+      <button class="btn btn-primary" onclick="saveCustom()">Add</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="clearSlot()">Clear slot</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const SLOTS = ['Breakfast','Lunch','Dinner'];
+
+const MEALS = [
+  // BREAKFAST
+  { id:'b1', emoji:'🍵', name:'Uji wa Wimbi',    type:'Breakfast', desc:'Warm millet porridge, lightly sweetened — a classic Kenyan morning start.',
+    ingredients:['Wimbi flour','Sugar','Water','Milk (optional)'] },
+  { id:'b2', emoji:'🥞', name:'Mandazi',         type:'Breakfast', desc:'Fried dough triangles, mildly sweet — perfect with tea.',
+    ingredients:['Wheat flour','Sugar','Coconut milk','Cardamom','Yeast','Cooking oil'] },
+  { id:'b3', emoji:'🍳', name:'Mayai na Mkate',  type:'Breakfast', desc:'Fried eggs with toasted bread — simple, quick and filling.',
+    ingredients:['Eggs','Bread','Butter','Tomatoes','Onion','Salt','Pepper'] },
+  { id:'b4', emoji:'🫖', name:'Chai na Mkate',   type:'Breakfast', desc:'Kenyan spiced milk tea with buttered bread or mandazi.',
+    ingredients:['Black tea','Milk','Sugar','Ginger','Bread','Butter'] },
+  { id:'b5', emoji:'🥔', name:'Viazi na Avocado',type:'Breakfast', desc:'Boiled sweet potatoes or arrowroot with fresh avocado.',
+    ingredients:['Sweet potatoes','Avocado','Salt'] },
+  { id:'b6', emoji:'🌽', name:'Githeri ya Asubuhi',type:'Breakfast', desc:'Leftover githeri sautéed with onion and tomatoes — hearty start.',
+    ingredients:['Boiled maize','Beans','Onion','Tomatoes','Cooking oil','Salt','Cumin'] },
+
+  // LUNCH
+  { id:'l1', emoji:'🌾', name:'Ugali na Sukuma Wiki', type:'Lunch', desc:'The national dish — firm maize porridge with braised collard greens.',
+    ingredients:['Maize flour','Sukuma wiki','Onion','Tomatoes','Cooking oil','Salt'] },
+  { id:'l2', emoji:'🫘', name:'Ugali na Githeri',     type:'Lunch', desc:'Ugali served with mixed maize and bean stew.',
+    ingredients:['Maize flour','Maize (dry)','Beans','Tomatoes','Onion','Cooking oil','Salt'] },
+  { id:'l3', emoji:'🍚', name:'Rice na Nyama ya Kuku',type:'Lunch', desc:'Steamed rice with Kenyan-spiced chicken stew.',
+    ingredients:['Rice','Chicken pieces','Tomatoes','Onion','Garlic','Ginger','Cooking oil','Salt','Curry powder'] },
+  { id:'l4', emoji:'🟢', name:'Ndengu na Chapati',    type:'Lunch', desc:'Green gram stew served with soft layered chapati.',
+    ingredients:['Green grams','Tomatoes','Onion','Cooking oil','Salt','Cumin','Wheat flour','Butter'] },
+  { id:'l5', emoji:'🐠', name:'Ugali na Samaki',      type:'Lunch', desc:'Ugali with pan-fried tilapia or other fresh fish.',
+    ingredients:['Maize flour','Tilapia/fish','Lemon','Onion','Tomatoes','Cooking oil','Salt','Pilipili'] },
+  { id:'l6', emoji:'🥕', name:'Irio',                 type:'Lunch', desc:'Mashed potatoes, peas and corn — a traditional Kikuyu dish.',
+    ingredients:['Potatoes','Green peas','Maize','Butter','Salt','Onion'] },
+  { id:'l7', emoji:'🍲', name:'Matumbo Stew',         type:'Lunch', desc:'Tender tripe cooked in tomato and onion sauce.',
+    ingredients:['Tripe (matumbo)','Tomatoes','Onion','Garlic','Cooking oil','Salt','Pilipili','Coriander'] },
+
+  // DINNER
+  { id:'d1', emoji:'🔥', name:'Nyama Choma',          type:'Dinner', desc:'Kenyan-style grilled meat (goat or beef) — the weekend favourite.',
+    ingredients:['Goat meat/beef','Salt','Pilipili','Lemon'] },
+  { id:'d2', emoji:'🍛', name:'Pilau',                type:'Dinner', desc:'Fragrant spiced rice cooked with meat — for special evenings.',
+    ingredients:['Rice','Beef/chicken','Pilau masala','Onion','Garlic','Ginger','Tomatoes','Cooking oil','Salt'] },
+  { id:'d3', emoji:'🫘', name:'Maharagwe na Ugali',   type:'Dinner', desc:'Red kidney beans in coconut milk sauce with ugali.',
+    ingredients:['Red kidney beans','Coconut milk','Tomatoes','Onion','Cooking oil','Salt','Curry powder','Maize flour'] },
+  { id:'d4', emoji:'🥩', name:'Nyama Stew na Rice',   type:'Dinner', desc:'Slow-cooked beef or goat stew served with rice.',
+    ingredients:['Beef/goat','Tomatoes','Onion','Garlic','Cooking oil','Salt','Pepper','Rice'] },
+  { id:'d5', emoji:'🍗', name:'Kuku Kienyeji',        type:'Dinner', desc:'Free-range chicken cooked slowly in a rich tomato sauce.',
+    ingredients:['Free-range chicken','Tomatoes','Onion','Garlic','Ginger','Cooking oil','Salt','Coriander'] },
+  { id:'d6', emoji:'🫓', name:'Chapati na Beans',     type:'Dinner', desc:'Soft layered chapati with spiced bean stew — a Friday favourite.',
+    ingredients:['Wheat flour','Butter','Beans','Tomatoes','Onion','Cooking oil','Salt','Cumin'] },
+  { id:'d7', emoji:'🌊', name:'Fish Curry na Rice',   type:'Dinner', desc:'Coastal-style fish in coconut curry sauce, served with rice.',
+    ingredients:['Fish fillets','Coconut milk','Tomatoes','Onion','Garlic','Curry powder','Cooking oil','Salt','Rice'] },
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let weekOffset = 0;
+let plan = {};        // plan[weekKey][day][slot] = { name, emoji }
+let activeSlot = null; // { weekKey, day, slot }
+
+function getWeekKey(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() - d.getDay() + 1 + offset * 7);
+  return d.toISOString().slice(0, 10);
+}
+function getWeekDates(offset) {
+  const dates = [];
+  const d = new Date();
+  d.setDate(d.getDate() - d.getDay() + 1 + offset * 7);
+  for (let i = 0; i < 7; i++) {
+    dates.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return dates;
+}
+function fmtDate(d) {
+  return d.toLocaleDateString('en-KE', { day:'numeric', month:'short' });
+}
+function fmtWeekLabel(offset) {
+  const dates = getWeekDates(offset);
+  return `${fmtDate(dates[0])} – ${fmtDate(dates[6])}`;
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function switchTab(id, event) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'shopping') renderShoppingList();
+  if (id === 'library') renderLibrary();
+}
+
+// ─── WEEK NAV ─────────────────────────────────────────────────────────────────
+function changeWeek(dir) {
+  weekOffset += dir;
+  renderWeek();
+}
+
+// ─── RENDER PLANNER ───────────────────────────────────────────────────────────
+function renderWeek() {
+  const wk = getWeekKey(weekOffset);
+  const dates = getWeekDates(weekOffset);
+  document.getElementById('weekLabel').textContent = fmtWeekLabel(weekOffset);
+  document.getElementById('shopWeekLabel').textContent = fmtWeekLabel(weekOffset);
+
+  if (!plan[wk]) plan[wk] = {};
+  const grid = document.getElementById('weekGrid');
+  grid.innerHTML = '';
+
+  DAYS.forEach((day, i) => {
+    if (!plan[wk][day]) plan[wk][day] = {};
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    const dateStr = fmtDate(dates[i]);
+    card.innerHTML = `
+      <div class="day-header">
+        <div class="day-name">${day.slice(0,3)}</div>
+        <div class="day-date">${dateStr}</div>
+      </div>
+      ${SLOTS.map(slot => {
+        const m = plan[wk][day][slot];
+        return `<div class="meal-slot" onclick="openModal('${wk}','${day}','${slot}')">
+          <div class="slot-label">${slot}</div>
+          ${m
+            ? `<div class="slot-meal"><span class="slot-emoji">${m.emoji}</span>${m.name}</div>`
+            : `<div class="slot-empty">+ Add meal</div>`}
+        </div>`;
+      }).join('')}`;
+    grid.appendChild(card);
+  });
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function openModal(wk, day, slot) {
+  activeSlot = { wk, day, slot };
+  document.getElementById('modalTitle').textContent = `${slot} — ${day}`;
+  document.getElementById('modalSub').textContent = `Choose a ${slot.toLowerCase()} dish or type your own`;
+  document.getElementById('customMealInput').value = '';
+
+  const filtered = MEALS.filter(m => m.type === slot);
+  const list = document.getElementById('recipeList');
+  list.innerHTML = filtered.map(m => `
+    <button class="recipe-btn" onclick="selectMeal('${m.id}')">
+      <span class="r-emoji">${m.emoji}</span>
+      <div>
+        <div class="r-name">${m.name}</div>
+        <div class="r-desc">${m.desc}</div>
+      </div>
+    </button>`).join('');
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('customMealInput').focus();
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  activeSlot = null;
+}
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function selectMeal(id) {
+  const meal = MEALS.find(m => m.id === id);
+  if (!meal || !activeSlot) return;
+  const { wk, day, slot } = activeSlot;
+  if (!plan[wk]) plan[wk] = {};
+  if (!plan[wk][day]) plan[wk][day] = {};
+  plan[wk][day][slot] = { name: meal.name, emoji: meal.emoji, id: meal.id };
+  closeModal();
+  renderWeek();
+}
+
+function saveCustom() {
+  const val = document.getElementById('customMealInput').value.trim();
+  if (!val || !activeSlot) return;
+  const { wk, day, slot } = activeSlot;
+  if (!plan[wk]) plan[wk] = {};
+  if (!plan[wk][day]) plan[wk][day] = {};
+  plan[wk][day][slot] = { name: val, emoji: '🍽️', id: null };
+  closeModal();
+  renderWeek();
+}
+
+function clearSlot() {
+  if (!activeSlot) return;
+  const { wk, day, slot } = activeSlot;
+  if (plan[wk]?.[day]) delete plan[wk][day][slot];
+  closeModal();
+  renderWeek();
+}
+
+// ─── SHOPPING LIST ────────────────────────────────────────────────────────────
+function renderShoppingList() {
+  const wk = getWeekKey(weekOffset);
+  const dayPlans = plan[wk] || {};
+  const ingMap = {}; // ingredient → category
+
+  Object.values(dayPlans).forEach(slots => {
+    Object.values(slots).forEach(m => {
+      if (!m.id) return;
+      const meal = MEALS.find(x => x.id === m.id);
+      if (!meal) return;
+      meal.ingredients.forEach(ing => { ingMap[ing] = categorise(ing); });
+    });
+  });
+
+  const byCategory = {};
+  Object.entries(ingMap).forEach(([ing, cat]) => {
+    if (!byCategory[cat]) byCategory[cat] = [];
+    byCategory[cat].push(ing);
+  });
+
+  const wrap = document.getElementById('shopListWrap');
+  if (!Object.keys(byCategory).length) {
+    wrap.innerHTML = `<div class="shop-empty"><div>🛒</div>No meals planned yet — add meals to your week to generate a shopping list.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = `<div class="shop-grid">${
+    Object.entries(byCategory).map(([cat, items]) => `
+      <div class="shop-card">
+        <h4>${cat}</h4>
+        ${items.map(item => `
+          <div class="shop-item" id="si-${item.replace(/\s/g,'_')}">
+            <input type="checkbox" onchange="toggleItem(this,'${item.replace(/\s/g,'_')}')">
+            <span>${item}</span>
+          </div>`).join('')}
+      </div>`).join('')
+  }</div>`;
+}
+
+function toggleItem(cb, id) {
+  const row = document.getElementById('si-' + id);
+  if (cb.checked) row.classList.add('checked');
+  else row.classList.remove('checked');
+}
+
+function categorise(ing) {
+  const s = ing.toLowerCase();
+  if (['maize flour','wheat flour','rice','wimbi flour'].some(x => s.includes(x.split(' ')[0]))) return '🌾 Staples';
+  if (['chicken','beef','goat','fish','tilapia','tripe','matumbo','nyama'].some(x => s.includes(x))) return '🥩 Meat & Fish';
+  if (['beans','green grams','peas','kidney beans','githeri','maize'].some(x => s.includes(x))) return '🫘 Legumes & Grains';
+  if (['sukuma','avocado','potato','sweet potato','arrowroot','tomato','onion','garlic','ginger','coriander'].some(x => s.includes(x))) return '🥬 Vegetables';
+  if (['milk','butter','egg','coconut milk'].some(x => s.includes(x))) return '🥚 Dairy & Eggs';
+  if (['oil','salt','sugar','pilipili','pepper','cumin','curry','masala','cardamom','lemon'].some(x => s.includes(x))) return '🧂 Spices & Pantry';
+  if (['tea','bread'].some(x => s.includes(x))) return '☕ Beverages & Bread';
+  return '🛒 Other';
+}
+
+// ─── RECIPE LIBRARY ───────────────────────────────────────────────────────────
+let libFilter = 'All';
+function renderLibrary() {
+  const pills = document.getElementById('filterPills');
+  const categories = ['All', 'Breakfast', 'Lunch', 'Dinner'];
+  pills.innerHTML = categories.map(c => `
+    <div class="pill ${libFilter===c?'active':''}" onclick="setFilter('${c}')">${c}</div>`).join('');
+
+  const filtered = libFilter === 'All' ? MEALS : MEALS.filter(m => m.type === libFilter);
+  const borderColors = { Breakfast: '#d4922a', Lunch: '#5a7a4a', Dinner: '#c1440e' };
+
+  document.getElementById('libGrid').innerHTML = filtered.map(m => `
+    <div class="lib-card" style="border-left-color:${borderColors[m.type]||'#d4922a'}">
+      <div class="lib-card-top">
+        <div class="lib-emoji">${m.emoji}</div>
+        <div>
+          <div class="lib-name">${m.name}</div>
+          <div class="lib-type">${m.type}</div>
+        </div>
+      </div>
+      <div class="lib-desc">${m.desc}</div>
+      <div class="lib-ingredients">🛒 ${m.ingredients.join(' · ')}</div>
+    </div>`).join('');
+}
+
+function setFilter(cat) {
+  libFilter = cat;
+  renderLibrary();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderWeek();
+renderLibrary();
+</script>
+</body>
+</html>
